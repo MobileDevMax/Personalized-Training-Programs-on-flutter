@@ -1,0 +1,210 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(TrainingApp());
+
+class TrainingApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Personalized Training Programs',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: ProgramListPage(),
+    );
+  }
+}
+
+class Program {
+  String title;
+  String description;
+  String level;
+  String category; 
+
+  Program({
+    required this.title,
+    required this.description,
+    required this.level,
+    required this.category,
+  });
+}
+
+class ProgramListPage extends StatefulWidget {
+  @override
+  _ProgramListPageState createState() => _ProgramListPageState();
+}
+
+class _ProgramListPageState extends State<ProgramListPage> {
+  List<Program> programs = [
+    Program(
+      title: 'Basic Business Strategy Course',
+      description: 'Learn the fundamentals of developing business strategies.',
+      level: 'Beginner',
+      category: 'Business',
+    ),
+    Program(
+      title: 'Advanced Project Management',
+      description: 'Master modern project management techniques.',
+      level: 'Advanced',
+      category: 'Career',
+    ),
+  ];
+
+  void _addNewProgram() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => AddProgramPage(onAdd: (program) {
+        setState(() {
+          programs.add(program);
+        });
+      })),
+    );
+  }
+
+  void _viewProgramDetails(Program program) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => ProgramDetailPage(program: program)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+        appBar: AppBar(
+          title: Text('Training Programs'),
+        ),
+        body: ListView.builder(
+          itemCount: programs.length,
+          itemBuilder: (context, index) {
+            final program = programs[index];
+            return ListTile(
+              title: Text(program.title),
+              subtitle: Text('${program.category} | ${program.level}'),
+              onTap: () => _viewProgramDetails(program),
+            );
+          },
+        ),
+        floatingActionButton: FloatingActionButton(
+          onPressed: _addNewProgram,
+          child: Icon(Icons.add),
+          tooltip: 'Add Program',
+        ));
+  }
+}
+
+class AddProgramPage extends StatefulWidget {
+  final Function(Program) onAdd;
+
+  AddProgramPage({required this.onAdd});
+
+  @override
+  _AddProgramPageState createState() => _AddProgramPageState();
+}
+
+class _AddProgramPageState extends State<AddProgramPage> {
+  final _formKey = GlobalKey<FormState>();
+  String title = '';
+  String description = '';
+  String level = 'Beginner';
+  String category = 'Business';
+
+  final List<String> levels = ['Beginner', 'Intermediate', 'Advanced'];
+  final List<String> categories = ['Business', 'Career', 'Personal Growth'];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar : AppBar(title : Text('Add New Program')),
+      body : Padding(
+        padding : EdgeInsets.all(16.0),
+        child : Form(
+            key: _formKey,
+            child: ListView(
+              children:[
+                TextFormField(
+                  decoration: InputDecoration(labelText: 'Title'),
+                  validator: (value) =>
+                      value == null || value.isEmpty ? 'Please enter a title' : null,
+                  onSaved: (value) => title = value ?? '',
+                ),
+                TextFormField(
+                  decoration: InputDecoration(labelText:'Description'),
+                  validator:(value) =>
+                      value == null || value.isEmpty ? 'Please enter a description' : null,
+                  onSaved:(value)=> description= value ?? '',
+                ),
+                DropdownButtonFormField<String>(
+                  decoration : InputDecoration(labelText:'Level'),
+                  value : level,
+                  items:
+                      levels.map((lvl)=> DropdownMenuItem(value:lvl, child : Text(lvl))).toList(),
+                  onChanged:(value){
+                    setState(() {
+                      level= value ?? levels[0];
+                    });
+                  },
+                ),
+                DropdownButtonFormField<String>(
+                  decoration : InputDecoration(labelText:'Category'),
+                  value : category,
+                  items:
+                      categories.map((cat)=> DropdownMenuItem(value :cat, child : Text(cat))).toList(),
+                  onChanged:(value){
+                    setState(() {
+                      category= value ?? categories[0];
+                    });
+                  },
+                ),
+                SizedBox(height :20),
+                ElevatedButton(
+                  child : Text('Add'),
+                  onPressed : () {
+                    if(_formKey.currentState!.validate()){
+                      _formKey.currentState!.save();
+                      widget.onAdd(Program(
+                        title : title,
+                        description : description,
+                        level : level,
+                        category : category,
+                      ));
+                      Navigator.pop(context);
+                    }
+                  },
+                )
+              ],
+            )),
+      ),
+    );
+  }
+}
+
+class ProgramDetailPage extends StatelessWidget {
+  final Program program;
+
+  ProgramDetailPage({required this.program});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar : AppBar(title : Text(program.title)),
+      body : Padding(
+        padding : EdgeInsets.all(16.0),
+        child : Column(
+          crossAxisAlignment : CrossAxisAlignment.start,
+          children:[
+            Text('Description:', style : TextStyle(fontWeight : FontWeight.bold)),
+            SizedBox(height :8),
+            Text(program.description),
+            SizedBox(height :16),
+            Text('Level:', style : TextStyle(fontWeight : FontWeight.bold)),
+            Text(program.level),
+            SizedBox(height :16),
+            Text('Category:', style : TextStyle(fontWeight : FontWeight.bold)),
+            Text(program.category),
+          ],
+        )
+      )
+    );
+  }
+}
